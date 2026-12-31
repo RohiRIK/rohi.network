@@ -110,29 +110,15 @@ It needs the installed Omarchy shell and runs the real `Panel.qml` in an
 isolated offscreen renderer with synthetic data. It never captures your
 desktop, reads NetworkManager, or contacts ipify.org.
 
-## CI, and why the runner is narrow
+## CI
 
-`test/integration.test.js` needs NetworkManager and `omarchy-network-band`,
-which exist only on a real desktop, so it runs on a self-hosted runner
-registered against this repository.
+CI runs the unit, validation and manifest tests on GitHub's own runners, with
+`permissions: contents: read`. Pull requests run in `untrusted.yml`, pushes to
+`main` in `test.yml`.
 
-That runner is Rohi's actual desktop: it holds SSH keys, a logged-in
-browser and the credential-vault plugin. So the grant is kept as narrow as
-it can be while still working:
-
-- **Ephemeral.** The runner accepts exactly one job, then deregisters
-  itself. A standing listener would accept a job from any workflow in the
-  repository at any time.
-- **One label.** It is addressed as `rohi-desktop`, so no other
-  repository's workflow can target it.
-- **Push only.** `test.yml` triggers on pushes to `main` and is the only
-  workflow containing a self-hosted job. Pull requests — including
-  anyone's forks — run in `untrusted.yml`, on `ubuntu-latest` only, with
-  `permissions: contents: read`. It never uses `pull_request_target`.
-
-Changes arriving by pull request are therefore reviewed and landed before
-anything touches the desktop. The equivalent checks pass locally in
-`bash test/run`, so the local run is the fast path and CI is the record.
+`test/integration.test.js` is not in CI. It needs NetworkManager and
+`omarchy-network-band`, which exist only on a real desktop. Run
+`bash test/run` locally before you merge a change.
 
 ## Relationship to `omarchy.network`
 
