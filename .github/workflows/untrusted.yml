@@ -1,8 +1,7 @@
 name: untrusted
 
-# Pull requests from forks run here and nowhere else. This workflow has no
-# self-hosted runner in it, and it never uses `pull_request_target`, so a fork
-# cannot reach Rohi's desktop. It only reads the checkout.
+# Pull requests, including those from forks, run here. It uses GitHub's own
+# runners, never `pull_request_target`, and only reads the checkout.
 on:
   pull_request:
     branches: [main]
